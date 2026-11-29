@@ -121,6 +121,62 @@
       cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
+
+    /* Animación de revelación de ganadores */
+    @keyframes winnerRevealPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.65) translateY(28px) rotateX(25deg);
+        filter: brightness(1.8);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.05) translateY(-4px) rotateX(0deg);
+        filter: brightness(1.25);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotateX(0deg);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes championGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 22px rgba(245, 184, 0, 0.45), inset 0 0 18px rgba(245, 184, 0, 0.15);
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(245, 184, 0, 0.85), inset 0 0 28px rgba(245, 184, 0, 0.3);
+      }
+    }
+
+    .winner-card-revealed {
+      animation: winnerRevealPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .champion-card-glow {
+      animation: winnerRevealPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 championGlowPulse 2.4s ease-in-out 0.85s infinite;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-teal-400 selection:text-slate-950">
@@ -201,7 +257,7 @@
         </div>
       </div>
 
-      <!-- 3 Pilares del concurso (como en la imagen) -->
+      <!-- 3 Pilares del concurso -->
       <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
         <div class="flex items-center gap-3 bg-slate-950/35 border border-teal-400/30 rounded-2xl px-4 py-2.5">
           <div class="w-10 h-10 rounded-full bg-teal-500/20 border-2 border-teal-300 flex items-center justify-center shrink-0 text-teal-200">
@@ -244,26 +300,22 @@
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL: SELECCIÓN DE JUEZ + PARTICIPANTES + BOLETA -->
-  <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+  <!-- CONTENIDO PRINCIPAL COMPACTO: SELECTOR DE JUEZ + SELECTOR DE PARTICIPANTE + BOLETA -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
-    <!-- PASO 1: IDENTIFICACIÓN DEL JUEZ -->
+    <!-- PASO 1 Y PASO 2 COMPACTOS EN LISTAS DESPLEGABLES -->
     <section class="glass-card rounded-2xl p-5 sm:p-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-teal-300 bg-teal-500/15 border border-teal-400/30 px-3 py-1 rounded-full mb-1.5">
-            Paso 1 · Identificación del Evaluador
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- PASO 1: IDENTIFICACIÓN DEL JUEZ -->
+        <div class="space-y-2.5">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-teal-300 bg-teal-500/15 border border-teal-400/30 px-3 py-1 rounded-full">
+            Paso 1 · Identificación del Juez
           </span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-white">Selecciona tu perfil de Juez</h2>
-          <p class="text-xs sm:text-sm text-slate-300">
-            Tus calificaciones se guardarán vinculadas a tu nombre y podrás modificarlas en cualquier momento.
-          </p>
-        </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Selecciona tu perfil de Juez</h2>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
           <select
             id="judgeSelect"
-            class="bg-slate-900/90 border border-teal-400/50 text-white text-sm font-bold rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400 min-w-[240px]"
+            class="w-full bg-slate-900/90 border border-teal-400/50 text-white text-sm font-bold rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <option value="">-- Elige un Juez --</option>
             <option value="Juez 1 - Dirección de Calidad">Juez 1 - Dirección de Calidad</option>
@@ -279,21 +331,43 @@
               id="customJudgeInput"
               type="text"
               placeholder="Ej. Ing. Laura Méndez"
-              class="bg-slate-900/90 border border-amber-400/60 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              class="flex-1 bg-slate-900/90 border border-amber-400/60 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
             <button
               id="btnSaveCustomJudge"
               type="button"
-              class="px-4 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+              class="px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider cursor-pointer"
             >
               Usar
             </button>
           </div>
         </div>
+
+        <!-- PASO 2: SELECTOR COMPACTO DE PARTICIPANTES -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-400/30 px-3 py-1 rounded-full">
+              Paso 2 · Concursante (10 Registrados)
+            </span>
+            <span class="text-[11px] font-mono font-bold text-slate-400">ID 6 Dígitos</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Selecciona al Participante</h2>
+
+          <select
+            id="participantSelect"
+            class="w-full bg-slate-900/90 border border-amber-400/50 text-white text-sm font-bold rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
+          >
+            <option value="">-- Elige un Participante --</option>
+          </select>
+
+          <p id="participantSelectHint" class="text-xs text-slate-400">
+            El puntaje obtenido permanece oculto y solo se consulta en <strong class="text-amber-300">Ver Resultados</strong>.
+          </p>
+        </div>
       </div>
 
       <!-- Barra de progreso del juez actual -->
-      <div id="judgeProgressBarWrap" class="hidden mt-4 pt-4 border-t border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="judgeProgressBarWrap" class="hidden mt-5 pt-4 border-t border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-sm">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-slate-300">Evaluando como:</span>
@@ -308,95 +382,70 @@
       </div>
     </section>
 
-    <!-- PASO 2 Y 3: LISTA DE 10 PARTICIPANTES + BOLETA DE 5 PUNTOS -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- PASO 3: BOLETA DE CALIFICACIÓN (5 PUNTOS DE ORATORIA) -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6">
+      <!-- Estado vacío cuando no hay juez o participante elegido -->
+      <div id="emptyRubricState" class="py-12 px-4 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-300">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-white mb-1">Boleta de Evaluación Lista</h3>
+        <p id="emptyRubricHint" class="text-sm text-slate-300 max-w-lg mx-auto">
+          Selecciona tu perfil de <strong>Juez</strong> y elige un <strong>Participante</strong> en las listas superiores para calificar los 5 puntos de oratoria.
+        </p>
+      </div>
 
-      <!-- COLUMNA IZQUIERDA: 10 PARTICIPANTES -->
-      <section class="lg:col-span-5 glass-card rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-4">
+      <!-- Formulario activo de evaluación -->
+      <form id="evaluationForm" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-700/80">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Paso 2 · Concursantes</span>
-            <h2 class="text-lg font-extrabold text-white">10 Participantes Registrados</h2>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Paso 3 · Boleta de Oratoria</span>
+            <h3 id="selectedParticipantName" class="text-xl sm:text-2xl font-black text-white mt-0.5">
+              Nombre del Participante
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              N.º Empleado: <span id="selectedParticipantEmpId" class="font-mono font-bold text-amber-300 bg-slate-900 px-2 py-0.5 rounded">000000</span>
+            </p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900/80 text-slate-300 border border-slate-700">
-            ID 6 Dígitos
-          </span>
+
+          <div id="participantEvalBadge" class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-extrabold text-slate-300">
+            Pendiente de registro
+          </div>
         </div>
 
-        <div id="participantsList" class="space-y-2.5">
-          <!-- Renderizado dinámico -->
-        </div>
-      </section>
-
-      <!-- COLUMNA DERECHA: BOLETA DE CALIFICACIÓN (5 PUNTOS DE ORATORIA) -->
-      <section class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6">
-        <!-- Estado vacío cuando no hay juez o participante elegido -->
-        <div id="emptyRubricState" class="py-14 px-4 text-center">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-300">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-            </svg>
-          </div>
-          <h3 class="text-lg font-extrabold text-white mb-1">Listo para calificar</h3>
-          <p id="emptyRubricHint" class="text-sm text-slate-300 max-w-md mx-auto">
-            Primero selecciona tu perfil de <strong>Juez</strong> en la parte superior y luego elige a un <strong>participante</strong> de la lista para abrir su boleta de oratoria.
-          </p>
+        <!-- Contenedor de los 5 puntos a juzgar -->
+        <div id="criteriaContainer" class="space-y-4">
+          <!-- Renderizado dinámico de los 5 criterios -->
         </div>
 
-        <!-- Formulario activo de evaluación -->
-        <form id="evaluationForm" class="hidden space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-700/80">
-            <div>
-              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Paso 3 · Boleta de Oratoria</span>
-              <h3 id="selectedParticipantName" class="text-xl sm:text-2xl font-black text-white mt-0.5">
-                Nombre del Participante
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-                N.º Empleado: <span id="selectedParticipantEmpId" class="font-mono font-bold text-amber-300 bg-slate-900 px-2 py-0.5 rounded">000000</span>
-              </p>
-            </div>
+        <!-- Observaciones opcionales -->
+        <div>
+          <label for="judgeNotes" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">
+            Comentarios u observaciones del juez (opcional)
+          </label>
+          <textarea
+            id="judgeNotes"
+            rows="2"
+            placeholder="Destaca fortalezas en su discurso o sugerencias de mejora..."
+            class="w-full bg-slate-900/90 border border-slate-700 focus:border-teal-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+          ></textarea>
+        </div>
 
-            <div class="bg-slate-950/80 border border-amber-400/40 rounded-2xl px-4 py-2.5 text-right">
-              <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-bold">Puntaje Total</span>
-              <div class="flex items-baseline justify-end gap-1">
-                <span id="liveTotalScore" class="text-3xl font-black text-amber-400">0</span>
-                <span class="text-sm font-bold text-slate-400">/ 100</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Contenedor de los 5 puntos a juzgar -->
-          <div id="criteriaContainer" class="space-y-4">
-            <!-- Renderizado dinámico de los 5 criterios -->
-          </div>
-
-          <!-- Observaciones opcionales -->
-          <div>
-            <label for="judgeNotes" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">
-              Comentarios u observaciones del juez (opcional)
-            </label>
-            <textarea
-              id="judgeNotes"
-              rows="2"
-              placeholder="Destaca fortalezas en su discurso o sugerencias de mejora..."
-              class="w-full bg-slate-900/90 border border-slate-700 focus:border-teal-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
-            ></textarea>
-          </div>
-
-          <!-- Botón Guardar Calificación -->
-          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span id="saveFeedbackMsg" class="text-xs font-bold text-emerald-400"></span>
-            <button
-              id="btnSubmitScore"
-              type="submit"
-              class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 shadow-lg shadow-teal-500/25 transition active:scale-95 cursor-pointer"
-            >
-              Guardar Calificación
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
+        <!-- Botón Guardar Calificación -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span id="saveFeedbackMsg" class="text-xs font-bold text-emerald-400"></span>
+          <button
+            id="btnSubmitScore"
+            type="submit"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-300 hover:to-emerald-300 text-slate-950 shadow-lg shadow-teal-500/25 transition active:scale-95 cursor-pointer"
+          >
+            Guardar Evaluación
+          </button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <!-- MODAL DE CONTRASEÑA PARA RESULTADOS -->
@@ -416,7 +465,7 @@
 
       <h3 class="text-xl font-black text-white">Acceso a Resultados Oficiales</h3>
       <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-4">
-        Ingresa la contraseña del comité organizador para desbloquear el podio, promedios y tabla general.
+        Ingresa la contraseña del comité organizador para desbloquear la premiación y los puntajes finales.
       </p>
 
       <form id="passwordForm" class="space-y-4">
@@ -426,7 +475,7 @@
             type="password"
             autocomplete="off"
             placeholder="Contraseña de acceso"
-            class="w-full bg-slate-950 border border-slate-600 focus:border-amber-400 rounded-xl px-4 py-3 pr-12 text-white font-bold tracking-wider focus:outline-none"
+            class="w-full bg-slate-950 border border-slate-600 focus:border-amber-400 rounded-xl px-4 py-3 pr-14 text-white font-bold tracking-wider focus:outline-none"
           />
           <button
             id="btnTogglePwdVisibility"
@@ -452,7 +501,7 @@
   </div>
 
   <!-- MODAL PANEL DE RESULTADOS (DESBLOQUEADO CON CONTRASEÑA) -->
-  <div id="resultsDashboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
+  <div id="resultsDashboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/92 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
     <div class="max-w-6xl mx-auto glass-card rounded-3xl border border-teal-400/40 p-5 sm:p-8 my-4">
       <!-- Encabezado del panel -->
       <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-700/80">
@@ -461,7 +510,7 @@
             Comité Organizador · Hisense Calidad
           </span>
           <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">
-            Resultados en Vivo — Levanta tu Voz por la Calidad
+            Resultados Oficiales — Levanta tu Voz por la Calidad
           </h2>
         </div>
 
@@ -505,8 +554,39 @@
         </div>
       </div>
 
-      <!-- PODIO TOP 3 -->
-      <div id="podiumSection" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- BARRA INTERACTIVA DE ANIMACIÓN PARA REVELAR GANADORES -->
+      <div class="mt-6 bg-gradient-to-r from-slate-950/90 via-sky-950/80 to-slate-950/90 border border-amber-400/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-teal-300 block">
+            Ceremonia de Premiación en Vivo
+          </span>
+          <p id="revealStatusSubtitle" class="text-sm text-slate-200 font-semibold mt-0.5">
+            Presiona el botón para descubrir paso a paso a los ganadores del concurso.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="btnRevealNextWinner"
+            type="button"
+            class="px-6 py-3 rounded-xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/30 transition active:scale-95 cursor-pointer"
+          >
+            🥉 Revelar 3.º Lugar
+          </button>
+
+          <button
+            id="btnResetReveal"
+            type="button"
+            class="hidden px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+            title="Volver a ocultar el podio para repetir la animación"
+          >
+            ↻ Repetir
+          </button>
+        </div>
+      </div>
+
+      <!-- PODIO TOP 3 CON ANIMACIÓN DE REVELACIÓN -->
+      <div id="podiumSection" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Renderizado dinámico del Top 3 -->
       </div>
 
@@ -570,7 +650,7 @@
     };
 
     // Contraseña para desbloquear el botón "Ver Resultados"
-    const RESULTS_PASSWORD = "HISENSE2026";
+    const RESULTS_PASSWORD = "hisense";
 
     // 10 Participantes iniciales (Nombres aleatorios + N.º de empleado de 6 dígitos)
     const DEFAULT_PARTICIPANTS = [
@@ -624,9 +704,12 @@
     let db = null;
     let isCloudConnected = false;
     let participants = [...DEFAULT_PARTICIPANTS];
-    let evaluations = {}; // key: `${judge}__${participantId}` -> objeto evaluación
+    let evaluations = {};
     let currentJudge = localStorage.getItem("hisense_active_judge") || "";
-    let selectedParticipantId = null;
+    let selectedParticipantId = "";
+    // Nivel de revelación en Ver Resultados: 0 = ninguno, 1 = 3.º lugar, 2 = 2.º y 3.º, 3 = Top 3 completo
+    let revealedRankLevel = 0;
+    let lastAnimatedIndex = -1;
 
     // Referencias DOM
     const dbStatusBadge = document.getElementById("dbStatusBadge");
@@ -638,18 +721,19 @@
     const activeJudgeLabel = document.getElementById("activeJudgeLabel");
     const judgeProgressText = document.getElementById("judgeProgressText");
     const judgeProgressFill = document.getElementById("judgeProgressFill");
-    const participantsList = document.getElementById("participantsList");
+    const participantSelect = document.getElementById("participantSelect");
+    const participantSelectHint = document.getElementById("participantSelectHint");
     const emptyRubricState = document.getElementById("emptyRubricState");
     const emptyRubricHint = document.getElementById("emptyRubricHint");
     const evaluationForm = document.getElementById("evaluationForm");
     const selectedParticipantName = document.getElementById("selectedParticipantName");
     const selectedParticipantEmpId = document.getElementById("selectedParticipantEmpId");
-    const liveTotalScore = document.getElementById("liveTotalScore");
+    const participantEvalBadge = document.getElementById("participantEvalBadge");
     const criteriaContainer = document.getElementById("criteriaContainer");
     const judgeNotes = document.getElementById("judgeNotes");
     const saveFeedbackMsg = document.getElementById("saveFeedbackMsg");
 
-    // Modales
+    // Modales y controles de Resultados
     const btnOpenResults = document.getElementById("btnOpenResults");
     const passwordModal = document.getElementById("passwordModal");
     const btnClosePwdModal = document.getElementById("btnClosePwdModal");
@@ -659,6 +743,9 @@
     const passwordErrorMsg = document.getElementById("passwordErrorMsg");
     const resultsDashboardModal = document.getElementById("resultsDashboardModal");
     const btnCloseResultsDashboard = document.getElementById("btnCloseResultsDashboard");
+    const btnRevealNextWinner = document.getElementById("btnRevealNextWinner");
+    const btnResetReveal = document.getElementById("btnResetReveal");
+    const revealStatusSubtitle = document.getElementById("revealStatusSubtitle");
     const podiumSection = document.getElementById("podiumSection");
     const leaderboardBody = document.getElementById("leaderboardBody");
     const btnExportCsv = document.getElementById("btnExportCsv");
@@ -679,7 +766,6 @@
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
 
-        // Verificar si existen participantes en Firestore; si no, precargar los 10
         const partCol = collection(db, "concurso_participantes");
         const snap = await getDocs(partCol);
 
@@ -694,21 +780,19 @@
           await batch.commit();
         }
 
-        // Escuchar cambios en tiempo real de participantes
         onSnapshot(partCol, (snapshot) => {
           const loaded = [];
           snapshot.forEach((d) => loaded.push(d.data()));
           if (loaded.length > 0) {
             loaded.sort((a, b) => (a.order || 99) - (b.order || 99));
             participants = loaded;
-            renderParticipantsList();
+            renderParticipantsSelect();
             if (!resultsDashboardModal.classList.contains("hidden")) {
               renderResultsDashboard();
             }
           }
         });
 
-        // Escuchar cambios en tiempo real de evaluaciones
         const evalCol = collection(db, "concurso_evaluaciones");
         onSnapshot(evalCol, (snapshot) => {
           const updated = {};
@@ -719,7 +803,7 @@
           isCloudConnected = true;
           setStatusBadge(true);
           updateJudgeProgress();
-          renderParticipantsList();
+          renderParticipantsSelect();
           if (!resultsDashboardModal.classList.contains("hidden")) {
             renderResultsDashboard();
           }
@@ -746,7 +830,7 @@
         participants = JSON.parse(savedParts);
       }
       updateJudgeProgress();
-      renderParticipantsList();
+      renderParticipantsSelect();
     }
 
     function setStatusBadge(online) {
@@ -760,7 +844,7 @@
     }
 
     // =========================================================================
-    // 3. MANEJO DE JUEZ
+    // 3. MANEJO DE JUEZ Y SELECTOR DE PARTICIPANTES
     // =========================================================================
     function restoreJudgeSelection() {
       if (!currentJudge) return;
@@ -769,542 +853,4 @@
         const opt = document.createElement("option");
         opt.value = currentJudge;
         opt.textContent = currentJudge;
-        judgeSelect.insertBefore(opt, judgeSelect.lastElementChild);
-      }
-      judgeSelect.value = currentJudge;
-      updateJudgeProgress();
-    }
-
-    judgeSelect.addEventListener("change", () => {
-      const val = judgeSelect.value;
-      if (val === "__CUSTOM__") {
-        customJudgeWrap.classList.remove("hidden");
-        customJudgeInput.focus();
-        return;
-      }
-      customJudgeWrap.classList.add("hidden");
-      currentJudge = val;
-      localStorage.setItem("hisense_active_judge", currentJudge);
-      updateJudgeProgress();
-      renderParticipantsList();
-      if (selectedParticipantId) {
-        openParticipantRubric(selectedParticipantId);
-      }
-    });
-
-    btnSaveCustomJudge.addEventListener("click", () => {
-      const customName = customJudgeInput.value.trim();
-      if (!customName) return;
-      const opt = document.createElement("option");
-      opt.value = customName;
-      opt.textContent = customName;
-      judgeSelect.insertBefore(opt, judgeSelect.lastElementChild);
-      judgeSelect.value = customName;
-      currentJudge = customName;
-      localStorage.setItem("hisense_active_judge", currentJudge);
-      customJudgeWrap.classList.add("hidden");
-      customJudgeInput.value = "";
-      updateJudgeProgress();
-      renderParticipantsList();
-      if (selectedParticipantId) {
-        openParticipantRubric(selectedParticipantId);
-      }
-    });
-
-    function getEvalDocKey(judgeName, participantId) {
-      const safeJudge = judgeName.replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${safeJudge}__${participantId}`;
-    }
-
-    function updateJudgeProgress() {
-      if (!currentJudge) {
-        judgeProgressBarWrap.classList.add("hidden");
-        return;
-      }
-      judgeProgressBarWrap.classList.remove("hidden");
-      activeJudgeLabel.textContent = currentJudge;
-
-      let count = 0;
-      participants.forEach((p) => {
-        const key = getEvalDocKey(currentJudge, p.id);
-        if (evaluations[key]) count++;
-      });
-
-      judgeProgressText.textContent = `${count} de ${participants.length} evaluados`;
-      const pct = Math.round((count / participants.length) * 100);
-      judgeProgressFill.style.width = `${pct}%`;
-    }
-
-    // =========================================================================
-    // 4. LISTA DE 10 PARTICIPANTES Y BOLETA DE 5 CRITERIOS
-    // =========================================================================
-    function renderParticipantsList() {
-      participantsList.innerHTML = "";
-      participants.forEach((p, index) => {
-        const key = currentJudge ? getEvalDocKey(currentJudge, p.id) : null;
-        const existingEval = key ? evaluations[key] : null;
-        const isSelected = selectedParticipantId === p.id;
-
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = `w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer ${
-          isSelected
-            ? "bg-teal-500/20 border-amber-400 shadow-md shadow-amber-500/10"
-            : "bg-slate-900/75 hover:bg-slate-800/85 border-slate-700/80"
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-slate-950 border border-slate-700 text-xs font-black text-teal-300 flex items-center justify-center shrink-0">
-              ${index + 1}
-            </span>
-            <div class="min-w-0">
-              <p class="font-bold text-sm text-white truncate">${p.name}</p>
-              <p class="text-[11px] font-mono text-slate-400">ID: <span class="text-slate-200 font-semibold">${p.empId}</span></p>
-            </div>
-          </div>
-          <div class="shrink-0">
-            ${
-              existingEval
-                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
-                    ${existingEval.total} pts ✓
-                   </span>`
-                : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[11px] font-bold">
-                    Pendiente
-                   </span>`
-            }
-          </div>
-        `;
-
-        card.addEventListener("click", () => {
-          if (!currentJudge) {
-            judgeSelect.focus();
-            emptyRubricHint.innerHTML = `<span class="text-amber-300 font-bold">¡Primero elige tu nombre de Juez arriba!</span> Luego selecciona a <strong>${p.name}</strong>.`;
-            return;
-          }
-          openParticipantRubric(p.id);
-        });
-
-        participantsList.appendChild(card);
-      });
-    }
-
-    function openParticipantRubric(participantId) {
-      selectedParticipantId = participantId;
-      renderParticipantsList();
-
-      const participant = participants.find((p) => p.id === participantId);
-      if (!participant || !currentJudge) return;
-
-      emptyRubricState.classList.add("hidden");
-      evaluationForm.classList.remove("hidden");
-      saveFeedbackMsg.textContent = "";
-
-      selectedParticipantName.textContent = participant.name;
-      selectedParticipantEmpId.textContent = participant.empId;
-
-      const existing = evaluations[getEvalDocKey(currentJudge, participant.id)];
-      const initialScores = existing?.scores || {
-        claridad: 15,
-        dominio: 15,
-        oral: 15,
-        corporal: 15,
-        impacto: 15
-      };
-
-      judgeNotes.value = existing?.notes || "";
-      renderCriteriaInputs(initialScores);
-      recalculateTotal();
-    }
-
-    function renderCriteriaInputs(scores) {
-      criteriaContainer.innerHTML = "";
-      ORATORY_CRITERIA.forEach((c) => {
-        const val = scores[c.key] ?? 15;
-        const block = document.createElement("div");
-        block.className = "bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4";
-
-        block.innerHTML = `
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div>
-              <h4 class="font-extrabold text-sm text-white">${c.title}</h4>
-              <p class="text-xs text-slate-400 mt-0.5">${c.desc}</p>
-            </div>
-            <div class="shrink-0 bg-slate-950 border border-teal-500/40 rounded-xl px-3 py-1 text-center min-w-[68px]">
-              <span id="val_${c.key}" class="text-lg font-black text-teal-300">${val}</span>
-              <span class="text-[11px] text-slate-400 font-bold">/${c.max}</span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 mt-3">
-            <input
-              type="range"
-              min="0"
-              max="${c.max}"
-              step="1"
-              value="${val}"
-              data-criterion="${c.key}"
-              class="criterion-slider w-full"
-            />
-          </div>
-
-          <div class="flex items-center justify-between gap-1.5 mt-2.5">
-            <span class="text-[10px] font-bold uppercase text-slate-500">Acceso rápido:</span>
-            <div class="flex items-center gap-1.5">
-              ${[5, 10, 15, 18, 20]
-                .map(
-                  (preset) => `
-                <button
-                  type="button"
-                  data-target="${c.key}"
-                  data-preset="${preset}"
-                  class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-teal-500 hover:text-slate-950 text-slate-200 text-xs font-extrabold transition cursor-pointer"
-                >
-                  ${preset}
-                </button>`
-                )
-                .join("")}
-            </div>
-          </div>
-        `;
-
-        criteriaContainer.appendChild(block);
-      });
-
-      // Eventos de sliders
-      criteriaContainer.querySelectorAll(".criterion-slider").forEach((slider) => {
-        slider.addEventListener("input", (e) => {
-          const key = e.target.dataset.criterion;
-          document.getElementById(`val_${key}`).textContent = e.target.value;
-          recalculateTotal();
-        });
-      });
-
-      // Eventos de botones rápidos
-      criteriaContainer.querySelectorAll(".preset-btn").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          const key = e.target.dataset.target;
-          const preset = e.target.dataset.preset;
-          const slider = criteriaContainer.querySelector(`input[data-criterion="${key}"]`);
-          slider.value = preset;
-          document.getElementById(`val_${key}`).textContent = preset;
-          recalculateTotal();
-        });
-      });
-    }
-
-    function recalculateTotal() {
-      let total = 0;
-      criteriaContainer.querySelectorAll(".criterion-slider").forEach((slider) => {
-        total += Number(slider.value || 0);
-      });
-      liveTotalScore.textContent = total;
-      return total;
-    }
-
-    evaluationForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentJudge || !selectedParticipantId) return;
-
-      const participant = participants.find((p) => p.id === selectedParticipantId);
-      const scores = {};
-      let total = 0;
-
-      criteriaContainer.querySelectorAll(".criterion-slider").forEach((slider) => {
-        const key = slider.dataset.criterion;
-        const val = Number(slider.value || 0);
-        scores[key] = val;
-        total += val;
-      });
-
-      const docKey = getEvalDocKey(currentJudge, selectedParticipantId);
-      const payload = {
-        judge: currentJudge,
-        participantId: participant.id,
-        participantName: participant.name,
-        empId: participant.empId,
-        scores,
-        total,
-        notes: judgeNotes.value.trim(),
-        updatedAt: new Date().toISOString()
-      };
-
-      // Actualizar estado inmediato
-      evaluations[docKey] = payload;
-      localStorage.setItem("hisense_local_evals", JSON.stringify(evaluations));
-      updateJudgeProgress();
-      renderParticipantsList();
-
-      if (isCloudConnected && db) {
-        try {
-          await setDoc(doc(db, "concurso_evaluaciones", docKey), payload);
-          saveFeedbackMsg.textContent = `✓ Calificación de ${total} pts guardada en la nube.`;
-        } catch (err) {
-          console.error(err);
-          saveFeedbackMsg.textContent = `✓ Guardado localmente (${total} pts).`;
-        }
-      } else {
-        saveFeedbackMsg.textContent = `✓ Guardado en este dispositivo (${total} pts).`;
-      }
-    });
-
-    // =========================================================================
-    // 5. ACCESO PROTEGIDO CON CONTRASEÑA Y PANEL DE RESULTADOS
-    // =========================================================================
-    btnOpenResults.addEventListener("click", () => {
-      passwordErrorMsg.classList.add("hidden");
-      resultsPasswordInput.value = "";
-      passwordModal.classList.remove("hidden");
-      passwordModal.classList.add("flex");
-      setTimeout(() => resultsPasswordInput.focus(), 50);
-    });
-
-    btnClosePwdModal.addEventListener("click", () => {
-      passwordModal.classList.add("hidden");
-      passwordModal.classList.remove("flex");
-    });
-
-    btnTogglePwdVisibility.addEventListener("click", () => {
-      if (resultsPasswordInput.type === "password") {
-        resultsPasswordInput.type = "text";
-        btnTogglePwdVisibility.textContent = "Ocultar";
-      } else {
-        resultsPasswordInput.type = "password";
-        btnTogglePwdVisibility.textContent = "Ver";
-      }
-    });
-
-    passwordForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (resultsPasswordInput.value.trim() === RESULTS_PASSWORD) {
-        passwordModal.classList.add("hidden");
-        passwordModal.classList.remove("flex");
-        resultsDashboardModal.classList.remove("hidden");
-        renderResultsDashboard();
-      } else {
-        passwordErrorMsg.classList.remove("hidden");
-        resultsPasswordInput.select();
-      }
-    });
-
-    btnCloseResultsDashboard.addEventListener("click", () => {
-      resultsDashboardModal.classList.add("hidden");
-      participantBreakdownBox.classList.add("hidden");
-      rosterEditorPanel.classList.add("hidden");
-    });
-
-    function computeStandings() {
-      const evalList = Object.values(evaluations);
-      return participants
-        .map((p) => {
-          const pEvals = evalList.filter((ev) => ev.participantId === p.id);
-          const judgeCount = pEvals.length;
-          const totalSum = pEvals.reduce((acc, ev) => acc + Number(ev.total || 0), 0);
-          const average = judgeCount > 0 ? totalSum / judgeCount : 0;
-          return {
-            ...p,
-            judgeCount,
-            totalSum,
-            average,
-            evals: pEvals
-          };
-        })
-        .sort((a, b) => {
-          if (b.average !== a.average) return b.average - a.average;
-          return b.totalSum - a.totalSum;
-        });
-    }
-
-    function renderResultsDashboard() {
-      const standings = computeStandings();
-
-      // Render Podio Top 3
-      const medals = [
-        { label: "1.º Lugar", badge: "bg-amber-400 text-slate-950", border: "border-amber-400" },
-        { label: "2.º Lugar", badge: "bg-slate-300 text-slate-950", border: "border-slate-400" },
-        { label: "3.º Lugar", badge: "bg-amber-700 text-white", border: "border-amber-700" }
-      ];
-
-      podiumSection.innerHTML = standings
-        .slice(0, 3)
-        .map((item, idx) => {
-          const m = medals[idx];
-          return `
-            <div class="bg-slate-950/75 border-2 ${m.border} rounded-2xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black uppercase ${m.badge}">
-                  ${m.label}
-                </span>
-                <span class="font-mono text-xs text-slate-400">ID: ${item.empId}</span>
-              </div>
-              <h3 class="text-lg font-black text-white truncate">${item.name}</h3>
-              <div class="mt-3 pt-3 border-t border-slate-800 flex items-baseline justify-between">
-                <span class="text-xs text-slate-400 font-bold">${item.judgeCount} juez(ces)</span>
-                <span class="text-2xl font-black text-amber-300">${item.average.toFixed(1)} <span class="text-xs text-slate-400">pts</span></span>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      // Render Tabla General
-      leaderboardBody.innerHTML = standings
-        .map(
-          (item, idx) => `
-          <tr class="hover:bg-slate-800/60 transition">
-            <td class="py-3.5 px-4 font-black text-teal-300">#${idx + 1}</td>
-            <td class="py-3.5 px-4 font-mono text-xs text-amber-300 font-bold">${item.empId}</td>
-            <td class="py-3.5 px-4 font-bold text-white">${item.name}</td>
-            <td class="py-3.5 px-4 text-center font-bold text-slate-300">${item.judgeCount}</td>
-            <td class="py-3.5 px-4 text-right font-bold text-slate-300">${item.totalSum}</td>
-            <td class="py-3.5 px-4 text-right font-black text-lg text-amber-300">${item.average.toFixed(2)}</td>
-            <td class="py-3.5 px-4 text-center">
-              <button
-                type="button"
-                data-pid="${item.id}"
-                class="btn-view-breakdown px-3 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/30 text-xs font-extrabold cursor-pointer"
-              >
-                Ver desglose
-              </button>
-            </td>
-          </tr>
-        `
-        )
-        .join("");
-
-      leaderboardBody.querySelectorAll(".btn-view-breakdown").forEach((btn) => {
-        btn.addEventListener("click", () => showParticipantBreakdown(btn.dataset.pid));
-      });
-    }
-
-    function showParticipantBreakdown(participantId) {
-      const standings = computeStandings();
-      const item = standings.find((s) => s.id === participantId);
-      if (!item) return;
-
-      participantBreakdownBox.classList.remove("hidden");
-      breakdownTitle.textContent = `Desglose de ${item.name} (ID: ${item.empId}) — Promedio: ${item.average.toFixed(2)} pts`;
-
-      if (item.evals.length === 0) {
-        breakdownContent.innerHTML = `<p class="text-slate-400">Aún no hay calificaciones registradas para este participante.</p>`;
-        return;
-      }
-
-      breakdownContent.innerHTML = item.evals
-        .map(
-          (ev) => `
-          <div class="bg-slate-900 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-              <strong class="text-amber-300">${ev.judge}</strong>
-              <span class="font-black text-emerald-300 text-sm">${ev.total} / 100 pts</span>
-            </div>
-            <ul class="space-y-1 text-slate-300">
-              <li>• Claridad y Estructura: <strong>${ev.scores?.claridad ?? 0}/20</strong></li>
-              <li>• Dominio y Propuesta: <strong>${ev.scores?.dominio ?? 0}/20</strong></li>
-              <li>• Expresión Oral y Voz: <strong>${ev.scores?.oral ?? 0}/20</strong></li>
-              <li>• Lenguaje Corporal: <strong>${ev.scores?.corporal ?? 0}/20</strong></li>
-              <li>• Impacto y Persuasión: <strong>${ev.scores?.impacto ?? 0}/20</strong></li>
-            </ul>
-            ${ev.notes ? `<p class="text-[11px] italic text-slate-400 pt-1">"${ev.notes}"</p>` : ""}
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    btnCloseBreakdown.addEventListener("click", () => {
-      participantBreakdownBox.classList.add("hidden");
-    });
-
-    // =========================================================================
-    // 6. EDITOR DE PARTICIPANTES Y EXPORTACIÓN CSV
-    // =========================================================================
-    btnToggleEditRoster.addEventListener("click", () => {
-      const isHidden = rosterEditorPanel.classList.contains("hidden");
-      if (!isHidden) {
-        rosterEditorPanel.classList.add("hidden");
-        return;
-      }
-      rosterEditorGrid.innerHTML = participants
-        .map(
-          (p, i) => `
-          <div class="flex items-center gap-2 bg-slate-900 p-2.5 rounded-xl border border-slate-700">
-            <span class="text-xs font-black text-teal-300 w-6">#${i + 1}</span>
-            <input
-              type="text"
-              maxlength="6"
-              pattern="[0-9]{6}"
-              data-edit-emp="${p.id}"
-              value="${p.empId}"
-              placeholder="6 dígitos"
-              class="w-24 bg-slate-950 border border-slate-600 rounded-lg px-2.5 py-1.5 font-mono text-xs text-amber-300 font-bold"
-            />
-            <input
-              type="text"
-              data-edit-name="${p.id}"
-              value="${p.name}"
-              placeholder="Nombre completo"
-              class="flex-1 bg-slate-950 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold"
-            />
-          </div>
-        `
-        )
-        .join("");
-      rosterEditorPanel.classList.remove("hidden");
-    });
-
-    btnSaveRosterChanges.addEventListener("click", async () => {
-      const updatedList = participants.map((p, idx) => {
-        const empInput = rosterEditorGrid.querySelector(`input[data-edit-emp="${p.id}"]`);
-        const nameInput = rosterEditorGrid.querySelector(`input[data-edit-name="${p.id}"]`);
-        const cleanEmp = (empInput?.value || p.empId).replace(/\D/g, "").padStart(6, "0").slice(0, 6);
-        const cleanName = (nameInput?.value || p.name).trim() || p.name;
-        return { ...p, empId: cleanEmp, name: cleanName, order: idx + 1 };
-      });
-
-      participants = updatedList;
-      localStorage.setItem("hisense_local_parts", JSON.stringify(participants));
-
-      if (isCloudConnected && db) {
-        const batch = writeBatch(db);
-        updatedList.forEach((p) => {
-          batch.set(doc(db, "concurso_participantes", p.id), p);
-        });
-        await batch.commit();
-      }
-
-      renderParticipantsList();
-      renderResultsDashboard();
-      rosterEditorPanel.classList.add("hidden");
-    });
-
-    btnExportCsv.addEventListener("click", () => {
-      const standings = computeStandings();
-      const headers = ["Posicion", "No_Empleado", "Participante", "Jueces_Evaluadores", "Suma_Total", "Promedio_Final"];
-      const rows = standings.map((s, idx) => [
-        idx + 1,
-        `"${s.empId}"`,
-        `"${s.name.replace(/"/g, '""')}"`,
-        s.judgeCount,
-        s.totalSum,
-        s.average.toFixed(2)
-      ]);
-
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Resultados_Levanta_Tu_Voz_Hisense.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    });
-
-    // Arrancar aplicación
-    restoreJudgeSelection();
-    renderParticipantsList();
-    initDatabase();
-  </script>
-</body>
-</html>
+        judge
